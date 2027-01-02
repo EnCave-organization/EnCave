@@ -1,4 +1,5 @@
 import { AttenteEnvoi, Lien } from "@/composants/attente";
+import { FormulaireGarde } from "@/composants/coupure";
 import { Copier } from "@/composants/copier";
 import { adresseApp } from "@/db/notifications";
 import { Toast } from "@/composants/toast";
@@ -97,7 +98,7 @@ export default async function PageEquipe({ params, searchParams }: PageProps<"/c
           </section>
           <section className="ec-card">
             <h2 className="ec-card-title">Ajouter une personne</h2>
-            <form action={ajouterMembreAction.bind(null, slug)} className="form equipe-ajout">
+            <FormulaireGarde dedans action={ajouterMembreAction.bind(null, slug)} className="form equipe-ajout">
               <label className="ec-field">
                 <span className="ec-label">Nom</span>
                 <input className="ec-input" name="nom" required autoComplete="off" />
@@ -125,7 +126,7 @@ export default async function PageEquipe({ params, searchParams }: PageProps<"/c
               </button>
               <AttenteEnvoi />
               <span className="ec-help">Puis donne-lui l&apos;adresse ci-dessous : elle y entre son e-mail et reçoit un code.</span>
-            </form>
+            </FormulaireGarde>
           </section>
         </aside>
       </div>

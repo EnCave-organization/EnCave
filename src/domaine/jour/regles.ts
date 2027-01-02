@@ -30,6 +30,7 @@ export const MESSAGES_JOUR = {
   noteAvant: "Une note s'ajoute après la visite, une fois l'arrivée ou l'absence cochée.",
   messageRegle: "Ce message n'attend plus rien : il est parti, ou il repart. Regarde la fiche.",
   personnes: `Indique entre ${REGLES_SUIVI.sansReservationMin} et ${REGLES_SUIVI.sansReservationMax} personnes.`,
+  premierEnvoi: "Ton premier envoi était arrivé : {groupe}. Pour ajouter aussi ce qui est écrit ici, touche encore « Ajouter ».",
 } as const;
 
 /** Des visiteurs de passage au-delà des places : on le dit avec les chiffres, la cave décide. Vide : ils tiennent, ou le nombre n'est pas encore écrit. */

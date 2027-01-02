@@ -1471,3 +1471,14 @@ maj: 2027-01-02
 **Précise :** D-196, D-201.
 **Décidé par :** Sam (le fond), agent (la manière de faire)
 **Statut :** active
+
+## D-204 · 2.1.2027 · Visiteurs de passage : un groupe renvoyé ne compte qu'une fois, et l'heure envoyée reste
+**Décision :**
+1. « Ajouter des visiteurs sans réservation » et « Ajouter une personne » (Équipe) gardent ce qui est écrit quand le réseau coupe ou que la session est finie.
+2. Un groupe de passage porte une clé tirée par l'écran, comme une réservation saisie. Renvoyé tel quel, il n'est compté qu'une fois. S'il a changé depuis, rien n'est ajouté : l'écran montre le premier groupe, et un second toucher ajoute l'autre.
+3. Dans « Nouvelle réservation », après un envoi sans réponse, le jour et l'heure envoyés comptent comme choisis par la cave, même s'ils étaient proposés d'office. Si la place se remplit entre-temps, l'écran le dit au lieu de passer à l'heure suivante.
+**Pourquoi :** un samedi chargé, l'ajout d'un groupe se perdait à la coupure, et rien n'empêchait de le compter deux fois en recommençant. Une visite pouvait s'inscrire à une heure que personne n'avait choisie.
+**Alternatives écartées :** remplacer le premier groupe par le second (ce sont parfois deux groupes différents) ; refuser deux groupes identiques le même jour (deux couples de passage se ressemblent).
+**Précise :** D-198, D-200.
+**Décidé par :** agent
+**Statut :** active

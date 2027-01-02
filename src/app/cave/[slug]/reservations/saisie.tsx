@@ -216,6 +216,10 @@ function Formulaire({
     return creneauxDuJour(grille, date, calendrier.offres, calendrier.dispo, calendrier.ctx).filter(c => !c.horsGrille);
   }, [choix, grille, calendrier, date, initial]);
   const donnees = { ...initial, date, offreId };
+  const depart = brouillon?.heure ?? edition?.heure ?? heureVoulue ?? "";
+  const [heureChoisie, setHeure] = useState(estHeureLocale(depart) ? depart : "");
+  /** La cave a dit cette heure elle-même ; sinon c'est la première proposée, qui ne se reporte jamais sur un jour sans créneau. */
+  const [voulue, setVoulue] = useState(!!heureChoisie);
   const action = edition ? modifier.bind(null, slug, edition.id) : enregistrer.bind(null, slug);
   const envoyerSaisie = async (avant: EtatSaisie, fd: FormData): Promise<EtatSaisie> => {
     let resultat: EtatFormulaire;
@@ -236,7 +240,17 @@ function Formulaire({
     } catch (e) {
       // Un enregistrement réussi redirige, et la redirection arrive ici comme une erreur : elle passe d'abord.
       unstable_rethrow(e);
-      if (!edition) garderCle(String(fd.get("soumission")));
+      if (!edition) {
+        garderCle(String(fd.get("soumission")));
+        // L'envoi est peut-être arrivé pour ce rendez-vous : même proposé d'office, il ne saute plus à un autre si la place se remplit.
+        const [jour, h] = [String(fd.get("date") ?? ""), String(fd.get("heure") ?? "")];
+        if (jour && h) {
+          setChoix({ offreId, date: jour });
+          choisirJour(jour);
+          setHeure(h);
+          setVoulue(true);
+        }
+      }
       // EnCave a été mis à jour pendant la saisie : cette page ne peut plus enregistrer, réessayer ne servirait à rien.
       if (unstable_isUnrecognizedActionError(e)) {
         const reprise = crypto.randomUUID();
@@ -306,10 +320,6 @@ function Formulaire({
     if (replie || document.activeElement === document.body) phrase.current?.focus({ preventScroll: true });
   });
   const [feuille, setFeuille] = useState<"date" | { heurePour: string }>();
-  const depart = brouillon?.heure ?? edition?.heure ?? heureVoulue ?? "";
-  const [heureChoisie, setHeure] = useState(estHeureLocale(depart) ? depart : "");
-  /** La cave a dit cette heure elle-même ; sinon c'est la première proposée, qui ne se reporte jamais sur un jour sans créneau. */
-  const [voulue, setVoulue] = useState(!!heureChoisie);
   /** « Autre heure » : l'heure tapée reste, quel que soit le jour ou l'offre, même si elle est dans l'horaire du jour (E3). */
   const [libre, setLibre] = useState(brouillon?.heure ? brouillon.libre === "oui" : !!heureChoisie && !initial.creneaux.some((c) => c.heure === heureChoisie));
   /** Les quantités touchées, avec leur offre : passer à un autre événement n'est pas perdre une option. */

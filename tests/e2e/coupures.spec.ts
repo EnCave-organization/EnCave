@@ -134,3 +134,70 @@ test("connexion expirée pendant la saisie : le texte reste, et part une fois re
   await expect(alerte.getByRole("link", { name: "Voir la réservation" })).toHaveAttribute("href", new URL(page.url()).pathname);
   await collegue.close();
 });
+
+test("visiteurs de passage : la saisie reste, le second essai ne compte pas le groupe deux fois, et le groupe suivant s'ajoute", async ({ page }) => {
+  const nom = `Passage ${marque}`;
+  await page.goto(`${CAVE}/aujourdhui`);
+  // Le dernier créneau : le premier sert au parcours du jour J.
+  const bloc = page.locator("section.slot").filter({ has: page.getByText("Ajouter des visiteurs sans réservation") }).last();
+  const ajouter = bloc.getByRole("button", { name: "Ajouter et cocher l'arrivée" });
+  const groupes = page.getByRole("link", { name: nom });
+  await bloc.getByText("Ajouter des visiteurs sans réservation").click();
+  await bloc.getByLabel("Combien de personnes").fill("3");
+  await bloc.getByLabel("Nom (facultatif)").fill(nom);
+  await bloc.getByText("Allemand").click();
+  await perdreLaReponse(page);
+  await ajouter.click();
+  await expect(coupure(page)).toBeInViewport();
+  await expect(bloc.getByLabel("Combien de personnes")).toHaveValue("3");
+  await expect(bloc.getByLabel("Nom (facultatif)")).toHaveValue(nom);
+  await expect(bloc.getByLabel("Allemand")).toBeChecked();
+  await ajouter.click();
+  await page.waitForURL(/fait=passage/);
+  await expect(groupes.filter({ visible: true })).toHaveCount(1);
+  // Un vrai deuxième groupe, écrit pareil juste après : il compte.
+  const suivant = page.locator("section.slot").filter({ visible: true }).filter({ has: page.getByText("Ajouter des visiteurs sans réservation") }).last();
+  if (!(await suivant.getByLabel("Nom (facultatif)").isVisible())) await suivant.getByText("Ajouter des visiteurs sans réservation").click();
+  await expect(suivant.getByLabel("Combien de personnes")).toHaveValue("2");
+  await suivant.getByLabel("Combien de personnes").fill("3");
+  await suivant.getByLabel("Nom (facultatif)").fill(nom);
+  await suivant.getByText("Allemand").click();
+  await suivant.getByRole("button", { name: "Ajouter et cocher l'arrivée" }).click();
+  await expect(groupes.filter({ visible: true })).toHaveCount(2);
+  await expect(coupure(page).filter({ visible: true })).toHaveCount(0);
+});
+
+test("visiteurs de passage : nombre changé après la coupure, l'écran montre le premier groupe sous les yeux avant d'ajouter l'autre", async ({ page }) => {
+  const nom = `Changé ${marque}`;
+  // Le clavier du téléphone prend une partie de la hauteur.
+  await page.setViewportSize({ width: 390, height: 550 });
+  await page.goto(`${CAVE}/aujourdhui`);
+  const bloc = page.locator("section.slot").filter({ has: page.getByText("Ajouter des visiteurs sans réservation") }).last();
+  const ajouter = bloc.getByRole("button", { name: "Ajouter et cocher l'arrivée" });
+  const groupes = page.getByRole("link", { name: nom }).filter({ visible: true });
+  await bloc.getByText("Ajouter des visiteurs sans réservation").click();
+  await bloc.getByLabel("Nom (facultatif)").fill(nom);
+  await perdreLaReponse(page);
+  await ajouter.click();
+  await expect(coupure(page)).toBeInViewport();
+  await bloc.getByLabel("Combien de personnes").fill("4");
+  await ajouter.evaluate((b) => b.scrollIntoView({ block: "center" }));
+  await ajouter.click();
+  const texte = bloc.getByText(`Ton premier envoi était arrivé : ${nom}, 2 personnes`);
+  await expect(texte).toBeInViewport({ ratio: 1 });
+  await expect(bloc.getByLabel("Combien de personnes")).toHaveValue("4");
+  await ajouter.click();
+  await page.waitForURL(/fait=passage/);
+  await expect(groupes).toHaveCount(2);
+});
+
+test("équipe : connexion expirée, la personne écrite reste", async ({ page, context }) => {
+  await page.goto(`${CAVE}/reglages/equipe`);
+  await page.getByLabel("Nom", { exact: true }).fill("Léa Rey");
+  await page.getByLabel("Adresse e-mail").fill(`lea-${marque}@cave.example`);
+  await context.clearCookies();
+  await page.getByRole("button", { name: "Ajouter", exact: true }).click();
+  await expect(page.getByRole("alert").filter({ hasText: "Ta connexion a expiré" })).toBeInViewport();
+  await expect(page.getByLabel("Nom", { exact: true })).toHaveValue("Léa Rey");
+  await expect(page.getByLabel("Adresse e-mail")).toHaveValue(`lea-${marque}@cave.example`);
+});
