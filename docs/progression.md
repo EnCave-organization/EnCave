@@ -48,7 +48,7 @@ maj: 2027-01-02
 - [ ] **Assistant** : recevoir les e-mails des caves par transfert (E6.1, D-178), quand une cave le demande ; mesurer la lecture sur 100 vraies demandes (H-21).
 - [ ] **Suite de la refonte (D-091)** : vignette 96 px et nom de cave 26 px (spec 3.22).
 - [ ] **Restes des campagnes de test** : [[tests-metier/points-ouverts]].
-- [ ] **Jamais essayé en vrai** : un vrai téléphone (réseau coupé, connexion expirée, photo envoyée), un vrai remboursement ou paiement interrompu chez Stripe, le message de fermeture dans une vraie boîte, l'e-mail du bilan du mois dans Gmail, Outlook et Apple Mail, le module sur Wix et WordPress.com, `pnpm cave:fermer` sur Neon, l'allemand et l'anglais relus par un natif, les consignes de l'IA changées par D-201.
+- [ ] **Jamais essayé en vrai** : un vrai téléphone (réseau coupé, connexion expirée, photo envoyée), un vrai remboursement ou paiement interrompu chez Stripe, le message de fermeture dans une vraie boîte, l'e-mail du bilan du mois dans Gmail, Outlook et Apple Mail, le module sur Wix et WordPress.com, `pnpm cave:fermer` sur Neon, l'allemand et l'anglais relus par un natif, les consignes de l'IA changées par D-201, un message collé relu par la vraie IA depuis le 31.12.2026, « Nouvelle réservation » avec un lecteur d'écran.
 - [ ] **Avec la cave pilote** : la page du jour un samedi, le code du module sur son vrai site, les étapes Google et Outlook (H-24), la dictée d'une offre, les trois fichiers de « Mes données » ouverts dans son Excel (D-163, D-169).
 
 **Sam**
