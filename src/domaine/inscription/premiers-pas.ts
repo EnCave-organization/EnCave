@@ -7,6 +7,7 @@ import { LANGUES, LIBELLES_LANGUE, MODES_AVEC_PRIX, MODES_PRIX, type Langue, typ
 import { formaterChf } from "@/domaine/offres/format";
 import { texteDans, titreOffre, type Offre, type ReglagesNouvelleOffre } from "@/domaine/offres/regles";
 import { erreursParChamp, lireMontant, schemaSaisieOffre, type OffreSaisie } from "@/domaine/offres/saisie";
+import { minimumPublie } from "./minimum";
 import { refusTelephoneCave } from "@/domaine/reservations/regles";
 import {
   ADRESSE_MAX,
@@ -86,9 +87,9 @@ export type ErreursPremiereOffre = Partial<Record<Exclude<keyof ChampsPremiereOf
 
 /**
  * Ce que l'offre en brouillon dit déjà au visiteur et que le deuxième pas ne demande pas : la cave le lit avant de publier.
- * Le lieu, les langues et le minimum du groupe seulement s'ils diffèrent des réglages de la cave.
+ * Le lieu et les langues seulement s'ils diffèrent des réglages de la cave. Le minimum du groupe suit les places choisies : `minimumPublie`.
  */
-export function aRelireAvantPublication(o: Offre, cave: Pick<ReglagesNouvelleOffre, "adresse" | "langues" | "offrePersonnesMinDefaut">): { nom: string; texte: string }[] {
+export function aRelireAvantPublication(o: Offre, cave: Pick<ReglagesNouvelleOffre, "adresse" | "langues">): { nom: string; texte: string }[] {
   const memesLangues = o.languesParlees.length === cave.langues.length && o.languesParlees.every((l) => cave.langues.includes(l));
   const lignes: [string, string][] = [
     ["Description", texteDans(o, "fr")?.description ?? ""],
@@ -97,7 +98,6 @@ export function aRelireAvantPublication(o: Offre, cave: Pick<ReglagesNouvelleOff
     ["Rendez-vous", o.lieu.trim() === cave.adresse.trim() ? "" : o.lieu],
     ["À savoir avant de venir", o.infosPratiques],
     ["Langues pendant la visite", memesLangues ? "" : o.languesParlees.map((l) => LIBELLES_LANGUE[l].toLowerCase()).join(", ")],
-    ["Groupe", o.personnesMin === cave.offrePersonnesMinDefaut || o.personnesMin === 1 ? "" : `${o.personnesMin} personnes au minimum`],
   ];
   return lignes.filter(([, texte]) => texte.trim()).map(([nom, texte]) => ({ nom, texte: texte.trim() }));
 }
@@ -137,7 +137,7 @@ export function saisieDepuisPremiereOffre(
     prix: francs(prix),
     prixEnfant: francs(depart.prixEnfantCentimes),
     duree: String(duree),
-    personnesMin: String(Math.min(depart.personnesMin, places)),
+    personnesMin: String(minimumPublie(depart.personnesMin, places)),
     personnesMax: String(places),
     languesParlees: [...depart.languesParlees],
     confirmation: depart.confirmation,

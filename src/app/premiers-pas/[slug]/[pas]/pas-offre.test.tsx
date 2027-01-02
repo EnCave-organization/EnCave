@@ -101,3 +101,13 @@ it("réseau coupé puis connexion expirée : la saisie reste, et chaque essai po
   expect(new Set(envois.map((fd) => fd.get("cle"))).size).toBe(1);
   expect(envois.map((fd) => fd.has("reessai"))).toEqual([false, true, true]);
 });
+
+it("le minimum du groupe suit les places choisies, et la cave sait que la fiche ne reprend pas ses changements", async () => {
+  offres.liste = [{ ...offre("o1", "Apéro", 3000), personnesMin: 10, statut: "brouillon", modeDisponibilite: "reguliers" }];
+  render(await PasOffre({ cave, offreDemandee: "o1", dictee: true }));
+  expect(screen.getByText("Groupe : 10 personnes au minimum")).toBeVisible();
+  expect(screen.queryByText(/ne suit pas sur la fiche/)).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Moins de places" }));
+  expect(screen.getByText("Groupe : 9 personnes au minimum")).toBeVisible();
+  expect(screen.getByText(/ne suit pas sur la fiche/)).toBeVisible();
+});

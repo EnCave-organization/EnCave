@@ -45,6 +45,7 @@ Joué par les deux testeurs sur `scripts/terrain-essai.sh ordinaire`. Les huit p
 | Une demande inscrite avec une autre offre que celle demandée : le bandeau « Réservation inscrite » nomme l'offre de la demande, avec le bon numéro (relecture de la PR 260, 1.1) | Demande | Rare, petit |
 | Une demande payée en ligne dont le délai expire, alors que la cave avait noté une deuxième réservation exprès : l'écran propose encore « Inscrire ». Toucher 10 h montre la deuxième, à 15 h, et dit « inscrite » ; rien n'est ajouté. Piste : dans `liberer`, relier tout de suite la demande à celle qui tient (relecture de la PR 260, lu dans le code, 1.1) | Demande | Très rare, petit |
 | À 390 px, « 1 h 30 » passe sur deux lignes dans la durée (2.1) | Premiers pas (l'offre) | Petit |
+| Première offre : réponse perdue, offre archivée, puis nouvel essai. L'écran dit « déjà créée » et le bouton ramène au deuxième pas, sans offre (relecture de la PR 267, 2.1) | Premiers pas (l'offre) | Très rare, petit |
 | Équipe : réponse perdue, puis « Ajouter » encore. La personne est bien ajoutée, une seule fois, mais l'écran le dit comme un refus : « Cette adresse fait déjà partie de l'équipe » (relecture de la PR 262, 2.1) | Équipe | Rare, petit |
 
 ## Jamais testé

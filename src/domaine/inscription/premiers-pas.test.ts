@@ -128,7 +128,7 @@ describe("pas 2 : la première offre, saisie", () => {
     expect(lire("", "200", "forfait_groupe")).toEqual(["forfait_groupe", 20000]);
   });
   it("avant de publier, la cave lit ce que l'IA a écrit ailleurs que dans les champs", () => {
-    const cave = { adresse: "Rue du Caveau 3, Fully", langues: depart().languesParlees, offrePersonnesMinDefaut: depart().personnesMin };
+    const cave = { adresse: "Rue du Caveau 3, Fully", langues: depart().languesParlees };
     expect(aRelireAvantPublication(depart(), cave)).toEqual([]);
     const dictee: Offre = {
       ...depart(),
@@ -138,7 +138,6 @@ describe("pas 2 : la première offre, saisie", () => {
       lieu: "Gare de Fully",
       infosPratiques: "Prends de bonnes chaussures.",
       languesParlees: ["fr"],
-      personnesMin: 6,
     };
     expect(aRelireAvantPublication(dictee, { ...cave, langues: ["fr", "de"] }).map((l) => `${l.nom} : ${l.texte}`)).toEqual([
       "Description : On marche dans les vignes.",
@@ -147,7 +146,6 @@ describe("pas 2 : la première offre, saisie", () => {
       "Rendez-vous : Gare de Fully",
       "À savoir avant de venir : Prends de bonnes chaussures.",
       "Langues pendant la visite : français",
-      "Groupe : 6 personnes au minimum",
     ]);
   });
   it("une offre existante garde sa description, ses options et son type", () => {

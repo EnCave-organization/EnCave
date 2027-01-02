@@ -35,6 +35,7 @@ export async function PasOffre({ cave, offreDemandee, dictee }: { cave: CaveConn
         modeles={affiches}
         dictee={dictee}
         horaires={horaires}
+        brouillon={existante?.statut === "brouillon"}
         aRelire={existante?.statut === "brouillon" ? aRelireAvantPublication(existante, cave) : []}
         depart={{
           offreId: existante?.id ?? "",
@@ -43,6 +44,7 @@ export async function PasOffre({ cave, offreDemandee, dictee }: { cave: CaveConn
           prix: prix ? String(prix / 100).replace(".", ",") : "",
           modePrix: existante?.modePrix ?? cave.offreModePrixDefaut,
           duree: existante?.dureeMinutes ?? cave.offreDureeMinutesDefaut ?? DUREE_PREMIERE_OFFRE.defaut,
+          minimum: existante && existante.personnesMin !== cave.offrePersonnesMinDefaut ? existante.personnesMin : 1,
           places: existante?.personnesMax ?? PLACES_PREMIERE_OFFRE.defaut,
         }}
       />

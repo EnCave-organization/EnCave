@@ -10,17 +10,18 @@ import { AttenteEnvoi, Lien } from "@/composants/attente";
 import { BandeauCoupure, lireCoupure, peutEtreArrive, type Coupure } from "@/composants/coupure";
 import { Icone } from "@/composants/icones";
 import { DUREE_PREMIERE_OFFRE, PLACES_PREMIERE_OFFRE } from "@/domaine/inscription/choix";
+import { minimumPublie } from "@/domaine/inscription/minimum";
 import { LIBELLES_MODE_PRIX, MODES_AVEC_PRIX, type ModePrix } from "@/domaine/offres/choix";
 import { libelleDuree } from "@/domaine/offres/format";
 import { OffreARecharger } from "@/app/cave/[slug]/offres/offre-a-recharger";
 import { enregistrerPremiereOffre, type EtatPremiereOffre } from "../actions";
 
 export type ModeleAffiche = { position: number; titre: string; prixCentimes: number; dureeMinutes: number; places: number; reguliers: boolean };
-type Depart = { offreId: string; version: string; titre: string; prix: string; modePrix: ModePrix; duree: number; places: number };
+type Depart = { offreId: string; version: string; titre: string; prix: string; modePrix: ModePrix; duree: number; /** 1 : rien à en dire, c'est le réglage de la cave. */ minimum: number; places: number };
 
 const chf = (centimes: number) => String(centimes / 100).replace(".", ",");
 
-export function FormulaireOffre({ slug, modeles, depart, dictee, horaires, aRelire }: { slug: string; modeles: ModeleAffiche[]; depart: Depart; dictee: boolean; horaires: string; aRelire: { nom: string; texte: string }[] }) {
+export function FormulaireOffre({ slug, modeles, depart, dictee, horaires, aRelire, brouillon }: { slug: string; modeles: ModeleAffiche[]; depart: Depart; dictee: boolean; horaires: string; aRelire: { nom: string; texte: string }[]; brouillon: boolean }) {
   // La même clé à chaque envoi de cette saisie : réessayer après une coupure ne crée pas une deuxième offre (D-198).
   const cle = useRef("");
   const [etat, envoyer, enCours] = useActionState<EtatPremiereOffre & { coupure?: Coupure; apresCoupure?: boolean }, FormData>(async (avant, fd) => {
@@ -41,6 +42,9 @@ export function FormulaireOffre({ slug, modeles, depart, dictee, horaires, aReli
   const [places, setPlaces] = useState(depart.places);
   const [modele, setModele] = useState<number | null>(null);
   const e = etat.erreurs ?? {};
+  const minimum = minimumPublie(depart.minimum, places);
+  const lignes = brouillon && minimum > 1 ? [...aRelire, { nom: "Groupe", texte: `${minimum} personnes au minimum` }] : aRelire;
+  const change = titre !== depart.titre || prix !== depart.prix || modePrix !== depart.modePrix || duree !== depart.duree || places !== depart.places;
   const avecPrix = MODES_AVEC_PRIX.includes(modePrix);
 
   function choisir(m: ModeleAffiche) {
@@ -159,17 +163,18 @@ export function FormulaireOffre({ slug, modeles, depart, dictee, horaires, aReli
           </span>
         )}
       </div>
-      {aRelire.length > 0 && (
+      {lignes.length > 0 && (
         <div className="banner pas-note">
           <div className="t">
             <b>Tes visiteurs liront aussi :</b>
             <ul className="pas-relire">
-              {aRelire.map((l) => (
+              {lignes.map((l) => (
                 <li key={l.nom}>
                   {l.nom} : {l.texte}
                 </li>
               ))}
             </ul>
+            {change && <p>Ce que tu as changé plus haut ne suit pas sur la fiche : refais-le là-bas.</p>}
             <Lien className="ec-btn ec-btn--sm" href={`/cave/${slug}/offres/${depart.offreId}`}>
               Corriger sur la fiche
             </Lien>

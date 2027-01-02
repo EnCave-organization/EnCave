@@ -451,7 +451,7 @@ Commandes, factures avec QR-facture, stock, export vers la comptabilité : le «
 
 - **Une seule vérité pour les places.** Tous les canaux lisent et écrivent le même compteur. C'est la règle la plus importante du produit.
 - **Cloisonnement.** Une cave ne voit jamais les données d'une autre.
-- **Rien de tapé ne se perd.** Quand le réseau coupe ou que la connexion expire, les formulaires où l'on écrit gardent la saisie. Réseau coupé, ils disent « ce n'est pas confirmé », car l'envoi est peut-être arrivé ; connexion expirée, « cet envoi n'est pas passé », avec « Se reconnecter ». Réessayer n'enregistre pas deux fois (D-198 à D-200, D-204). Les écrans qui ne le font pas encore et les cas rares sont dans `docs/tests-metier/points-ouverts.md`.
+- **Rien de tapé ne se perd.** Quand le réseau coupe ou que la connexion expire, les formulaires où l'on écrit gardent la saisie. Réseau coupé, ils disent « ce n'est pas confirmé », car l'envoi est peut-être arrivé ; connexion expirée, « cet envoi n'est pas passé », avec « Se reconnecter ». Réessayer n'enregistre pas deux fois (D-198 à D-200, D-204, D-210). Les écrans qui ne le font pas encore et les cas rares sont dans `docs/tests-metier/points-ouverts.md`. La première offre d'une cave, même dictée, se lit en entier avant de partir en ligne, et n'est créée qu'une fois (D-210).
 - **Traçabilité.** Toute action sur une réservation, une offre ou un message envoyé est datée et attribuée.
 - **Langue.** La langue du visiteur est mémorisée à la première réservation et s'applique à tous ses messages.
 - **Rôles.** Le propriétaire règle tout ; le bureau gère offres, réservations et messages ; l'accueil voit la liste du jour et coche les arrivées.
