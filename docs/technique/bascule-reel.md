@@ -80,4 +80,4 @@ Frais : TWINT 1,9 % + 0,30 CHF par paiement, pris par Stripe sur le compte de la
 ## Plus tard (pas nécessaire pour le pilote)
 
 - Relier la boîte e-mail et le WhatsApp de la cave (E6.1) : fils dédiés.
-- GitHub : `main` est protégée, CI obligatoire (vu le 2.1.2027). `production` n'a pas de règle ([[infrastructure]]).
+- GitHub : `main` est protégée, CI obligatoire (vu le 2.1.2027) ; cette règle disparaît au passage du dépôt en privé (D-206). `production` n'a pas de règle ([[infrastructure]]).

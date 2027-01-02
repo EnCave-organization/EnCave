@@ -1,5 +1,8 @@
 # Vérifications du code à chaque PR et à chaque merge sur main ou production (D-040, D-044).
 # Tourne dans GitHub Actions : ne consomme aucun déploiement Vercel.
+# Sur un dépôt privé, chaque minute se paie (D-206). Deux passages sont donc allégés, et le job finit quand même au vert :
+# - une PR vers main qui ne touche que docs/ et des fichiers .md ne lance que les tests de la factory, sans rien installer ;
+# - un merge sur main ne rejoue pas les parcours Playwright : la PR les a passés. Si main a avancé depuis, mettre la branche à jour avant de merger (git.md). production les rejoue toujours.
 name: CI
 
 on:
@@ -18,7 +21,8 @@ jobs:
   verifier:
     name: Types, lint et tests
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # Un dépôt privé a une machine deux fois plus petite (2 processeurs au lieu de 4).
+    timeout-minutes: 30
     # Un vrai Postgres pour les tests de base et le cloisonnement entre caves (D-040).
     services:
       postgres:
@@ -35,23 +39,48 @@ jobs:
       ENCAVE_DEMO: oui
     steps:
       - uses: actions/checkout@v4
+        with:
+          # Le commit de fusion de la PR et son premier parent, la branche d'arrivée : de quoi lister les fichiers changés.
+          fetch-depth: 2
+      - name: Ce que la PR touche
+        id: portee
+        run: |
+          code=oui
+          parcours=oui
+          # Seulement vers main : une PR empilée sur une branche de code pourrait y être redirigée ensuite, sans nouveau passage.
+          if [ "$GITHUB_BASE_REF" = main ] && git diff --quiet HEAD^1 HEAD -- . ':(exclude)docs' ':(exclude)*.md'; then
+            code=non
+            parcours=non
+          fi
+          [ "$GITHUB_REF" != refs/heads/main ] || parcours=non
+          echo "code=$code, parcours=$parcours"
+          printf 'code=%s\nparcours=%s\n' "$code" "$parcours" >> "$GITHUB_OUTPUT"
       - uses: pnpm/action-setup@v4
+        if: steps.portee.outputs.code == 'oui'
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: pnpm
+          # Sans installation, il n'y a pas de dossier à garder : le cache ferait échouer le job.
+          cache: ${{ steps.portee.outputs.code == 'oui' && 'pnpm' || '' }}
       - run: pnpm install --frozen-lockfile
+        if: steps.portee.outputs.code == 'oui'
       - name: Types
+        if: steps.portee.outputs.code == 'oui'
         run: pnpm typecheck
       - name: Lint
+        if: steps.portee.outputs.code == 'oui'
         run: pnpm lint
       - name: Tests
+        if: steps.portee.outputs.code == 'oui'
         run: pnpm test
       - name: Tests de la factory
         run: npm test --prefix factory
       - name: Navigateur pour les parcours
+        if: steps.portee.outputs.parcours == 'oui'
         run: pnpm exec playwright install --with-deps chromium
       - name: Base des parcours
+        if: steps.portee.outputs.parcours == 'oui'
         run: psql postgres://postgres:encave@localhost:5432/postgres -c "create database encave_e2e"
       - name: Parcours (Playwright, 390 px)
+        if: steps.portee.outputs.parcours == 'oui'
         run: pnpm test:e2e

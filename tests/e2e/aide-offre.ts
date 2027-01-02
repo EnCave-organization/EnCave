@@ -77,6 +77,14 @@ export async function creerOffreEnEtapes(
   return href.split("/offres/")[1];
 }
 
+/**
+ * Choisit la dégustation de la démo dans « Nouvelle réservation ». L'écran propose la première visite encore libre :
+ * le samedi après sa dernière heure, c'est l'offre d'un autre parcours, ouverte le dimanche.
+ */
+export async function choisirDegustation(form: Locator) {
+  await form.getByRole("group", { name: "Événement" }).getByText("Dégustation des cépages autochtones").click();
+}
+
 /** Fermetures de la cave de démonstration (src/db/seed.ts) : fêtes de fin d'année et carnaval. */
 const FERMETURES_DEMO: [string, string][] = [
   ["2026-12-24", "2027-01-04"],
@@ -107,13 +115,4 @@ export async function choisirCreneauLibre(page: Page, heure: "premiere" | "derni
   await page.waitForURL(/[?&]date=/);
   const heures = page.locator("a.mod-time").filter({ visible: true });
   await (heure === "derniere" ? heures.last() : heures.first()).click();
-}
-
-/**
- * Choisit la dégustation de la démonstration dans « Nouvelle réservation ». Sans cela, l'écran propose la première visite
- * qui a de la place, toutes offres confondues : du samedi 17 h au lundi soir la démonstration n'a plus rien, et c'est
- * l'offre d'un autre parcours qui s'ouvre (échec constaté le samedi 2.1.2027 au soir, sur toutes les PR).
- */
-export async function choisirDegustationDemo(form: Locator) {
-  await form.getByRole("group", { name: "Événement" }).getByText("Dégustation des cépages autochtones").click();
 }
