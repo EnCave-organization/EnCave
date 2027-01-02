@@ -41,7 +41,7 @@ La colonne « Caves ouvertes » compte les caves participantes, pas toutes les c
 
 ### 2. Cinq caves paient et utilisent l'agenda chaque semaine (2027)
 - **Preuve :** cinq paiements et huit semaines d'usage de suite. C'est la porte qui ouvre tout le reste.
-- **On construit :** l'alerte sur le téléphone et le bilan du mois. Le souvenir de dégustation s'essaie à la main ; si l'essai réussit, il se dessine puis se code ici (D-181).
+- **On construit :** l'alerte sur le téléphone et le bilan du mois. La vente de bouteilles après la visite s'essaie à la main ; si l'essai réussit, elle se code ici (D-188, [[produit/v2]]). Le souvenir de dégustation se fond dans son message du lendemain.
 - **Sam :** vend, et écrit un premier souvenir avec une cave.
 - **On arrête de coder si :** il y a moins de cinq caves actives après six mois. Sam va alors en voir quinze pour comprendre.
 

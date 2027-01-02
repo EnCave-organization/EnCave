@@ -220,6 +220,7 @@ Chaque epic suit la même forme : le but, les fonctionnalités numérotées, les
 - Une réservation en mode « validation par la cave » bloque les places pendant 48 heures. Sans réponse, la cave reçoit un rappel, une fois, tant que la visite est à venir ; un prix envoyé attend le visiteur et ne se rappelle pas à la cave. Si la visite est le lendemain, le résumé du soir le dit ; la cave qui a coupé le résumé reçoit le rappel la veille, si elle a gardé l'alerte des demandes (D-184). La réservation n'est jamais annulée automatiquement sans que la cave soit prévenue. Si la visite commence avant la fin de ce délai, le visiteur lit que la cave répond avant la visite, sans délai chiffré.
 - Une réservation ne peut pas dépasser la capacité, sauf si la cave force la saisie manuelle.
 - **Heure libre.** La cave peut noter une visite à une heure ou un jour hors des horaires de l'offre, jusqu'à deux ans d'avance. Les places se comptent à cette heure exacte ; jour fermé, offre incompatible et rendez-vous d'un agenda relié demandent toujours de forcer. Cette heure n'est jamais proposée au visiteur ni par l'assistant, et l'agenda la marque « Hors horaires ». L'heure notée ne change jamais d'elle-même. Si la visite en chevauche une autre de la même offre, la saisie le dit sans rien bloquer, sauf entre deux heures des horaires de l'offre.
+- **Demande et réservation.** Inscrire la réservation d'une demande règle la demande, même déjà répondue (D-199). Si elle a déjà une réservation qui tient, l'écran la montre avant d'en noter une deuxième, sans l'interdire : un groupe se répartit parfois sur deux heures. Si la première est annulée ou jamais payée, la demande suit celle qui tient (D-200, D-202).
 - Chaque changement de statut est daté et attribué (visiteur, cave, assistant).
 
 **Critères d'acceptation**
@@ -369,6 +370,7 @@ Chaque epic suit la même forme : le but, les fonctionnalités numérotées, les
 - EnCave ne détient jamais l'argent des visiteurs : il transite par un prestataire de paiement agréé.
 - Une réservation avec paiement obligatoire n'est confirmée qu'une fois le paiement reçu ; les places sont tenues 15 minutes pendant le paiement.
 - En cas d'annulation par la cave, le remboursement est toujours intégral.
+- Un remboursement manuel renvoyé après une coupure, ou fait par deux collègues, ne part pas deux fois : si le montant payé a changé depuis l'affichage, rien ne part et la fiche montre les montants à jour (D-202).
 
 **Critères d'acceptation**
 
@@ -449,6 +451,7 @@ Commandes, factures avec QR-facture, stock, export vers la comptabilité : le «
 
 - **Une seule vérité pour les places.** Tous les canaux lisent et écrivent le même compteur. C'est la règle la plus importante du produit.
 - **Cloisonnement.** Une cave ne voit jamais les données d'une autre.
+- **Rien de tapé ne se perd.** Quand le réseau coupe ou que la connexion expire, les formulaires où l'on écrit gardent la saisie et disent « ce n'est pas confirmé ». Réessayer n'enregistre pas deux fois (D-198 à D-200). Les écrans qui ne le font pas encore et les cas rares sont dans `docs/tests-metier/points-ouverts.md`.
 - **Traçabilité.** Toute action sur une réservation, une offre ou un message envoyé est datée et attribuée.
 - **Langue.** La langue du visiteur est mémorisée à la première réservation et s'applique à tous ses messages.
 - **Rôles.** Le propriétaire règle tout ; le bureau gère offres, réservations et messages ; l'accueil voit la liste du jour et coche les arrivées.

@@ -1,6 +1,6 @@
 ---
 type: infrastructure
-maj: 2026-12-27
+maj: 2027-01-02
 ---
 
 # Passer EnCave en réel pour la cave pilote
@@ -67,4 +67,4 @@ Frais : TWINT 1,9 % + 0,30 CHF par paiement, pris par Stripe sur le compte de la
 ## Plus tard (pas nécessaire pour le pilote)
 
 - Relier la boîte e-mail et le WhatsApp de la cave (E6.1) : fils dédiés.
-- GitHub : protéger `main` avec la CI obligatoire (étapes dans [[infrastructure]]).
+- GitHub : `main` est protégée, CI obligatoire (vu le 2.1.2027). `production` n'a pas de règle ([[infrastructure]]).

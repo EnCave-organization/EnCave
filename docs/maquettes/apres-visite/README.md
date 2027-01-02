@@ -2,6 +2,8 @@
 
 Maquette cliquable du 29.12.2026, après l'idée de Sam : vendre des bouteilles après la dégustation. Un seul fichier, `index.html`. Cave, visiteuse et prix sont inventés.
 
+**Avant de coder :** la maquette dit encore « caveau » ; écrire « cave » ou « carnotzet » (D-201).
+
 **Rien n'est codé dans l'application**, sauf la réservation, l'arrivée cochée par la cave et le merci du lendemain.
 
 | Écran | Existe | Nouveau |

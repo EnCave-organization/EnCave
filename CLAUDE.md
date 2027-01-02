@@ -69,7 +69,7 @@ Ils travaillent à la demande de Sam ou du chef de cave, jamais d'eux-mêmes. Le
 - **Fin de thread** : pas de skill, la liste est dans `.claude/rules/chef-de-cave.md` (D-133).
 
 ## Routines
-Neuf tâches à heure fixe travaillent sans que Sam demande : deux font avancer le projet, six entretiennent le projet, une raconte la journée en vidéo. Consignes, horaires et limites dans `.claude/routines.md` (D-136, D-142, D-155). S'y ajoutent trois tâches Instagram par jour : une création montrée à Sam, puis deux envois de ce qu'il a approuvé (D-196).
+Neuf tâches à heure fixe travaillent sans que Sam demande : deux font avancer le projet, six entretiennent le projet, une raconte la journée en vidéo. Consignes, horaires et limites dans `.claude/routines.md` (D-136, D-142, D-155). S'y ajoutent trois tâches Instagram par jour : une création montrée à Sam, puis deux envois des posts et réels qu'il a approuvés (D-196) ; il publie lui-même les stories (D-203).
 
 ## Structure du repo
 ```
