@@ -57,7 +57,7 @@ Réglages relus le 2.1.2027 : `EMAILS_MODE`, `EMAILS_ADRESSES_TEST` et `EMAILS_E
 2. Ajouter `EMAILS_MODE` = `reel`, pour Production seule.
 3. `EMAILS_ADRESSES_TEST` : décocher Production.
 4. `EMAILS_EXPEDITEUR` et `BREVO_API_KEY` ne bougent pas.
-5. Lancer un nouveau déploiement de la branche `production` (pas « Redeploy » d'un ancien), hors de 18 h à 19 h.
+5. Lancer un nouveau déploiement de la branche `production` (pas « Redeploy » d'un ancien), hors de l'heure de la tâche du soir (17 h UTC : 18 h à 19 h en hiver, 19 h à 20 h en été).
 6. Contrôler : la phrase « encore en test » a quitté encave.ch, un code de connexion arrive à une adresse hors liste, le dev construit toujours et reste en test.
 
 **Ne déployer la production qu'une fois 2 fait.** Après 1 seul, `EMAILS_MODE` manque ; après 3 sans 2, le mode `test` n'a plus d'adresse. Dans les deux cas la production retombe en essai et plus aucun code de connexion ne part. Faire 1, 2 et 3 d'une traite, puis déployer.
