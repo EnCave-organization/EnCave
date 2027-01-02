@@ -20,7 +20,7 @@ async function tenter(slug: string, fait: string, fn: () => Promise<unknown>) {
 }
 
 export async function ajouterMembreAction(slug: string, fd: FormData) {
-  const c = await exigerAccesAction(slug, "equipe");
+  const c = await exigerAccesAction(slug, "equipe", null);
   const email = String(fd.get("email") ?? "");
   const nom = String(fd.get("nom") ?? "").trim();
   const role = String(fd.get("role") ?? "");

@@ -55,6 +55,28 @@ it("sans réponse : le réseau a coupé, la saisie reste, et le second essai por
   await vi.waitFor(() => expect(screen.queryByRole("alert")).toBeNull());
 });
 
+it("sans réponse, puis l'heure proposée d'office se remplit : elle reste, et le second essai part pour la même heure", async () => {
+  vi.mocked(enregistrer).mockRejectedValueOnce(new TypeError("Failed to fetch"));
+  const offre = { id: "a", dureeMinutes: 60, personnesMin: 1, personnesMax: 12, delaiMinHeures: 0, maxParCreneau: null, tampon: 0, statut: "publiee", archiveeLe: null, partagee: false, mode: "reguliers" };
+  const vue = (restantes: number) => {
+    const creneaux: DonneesSaisie["creneaux"] = [
+      { heure: "10:00", restantes, capacite: 12, etat: restantes ? "ouvert" : "complet" },
+      { heure: "15:00", restantes: 12, capacite: 12, etat: "ouvert" },
+    ];
+    return <Saisie slug="cave" langueCave="fr" donnees={{ ...donnees, creneaux, offres: [{ ...donnees.offres[0], ...offre } as never] }} cleSoumission="cle-1" />;
+  };
+  const { rerender } = render(vue(12));
+  remplir();
+  envoyer();
+  await screen.findByText(RESEAU);
+  // Un collègue a pris les places pendant la coupure.
+  rerender(vue(0));
+  expect(document.querySelector("[name=heure]")).toHaveValue("10:00");
+  envoyer();
+  await vi.waitFor(() => expect(enregistrer).toHaveBeenCalledTimes(2));
+  expect(vi.mocked(enregistrer).mock.calls.map((c) => [c[2].get("date"), c[2].get("heure")])).toEqual([[date, "10:00"], [date, "10:00"]]);
+});
+
 it("sans réponse, puis un autre créneau et retour au même : la saisie est neuve, la clé du premier envoi reste", async () => {
   vi.mocked(enregistrer).mockRejectedValueOnce(new TypeError("Failed to fetch"));
   const vue = (heureVoulue: string, cleSoumission: string) => <Saisie slug="cave" langueCave="fr" donnees={donnees} offreVoulue="a" jourVoulu={date} heureVoulue={heureVoulue} cleSoumission={cleSoumission} />;

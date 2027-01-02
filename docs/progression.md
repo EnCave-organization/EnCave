@@ -146,6 +146,7 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - Deux PR vertes séparément peuvent casser ensemble : fusionner `main` dans la branche et relancer la CI avant de merger la seconde.
 - Un contrôle écrit sur une hypothèse se vérifie au premier lancement réel : le faire tôt.
 - Tests Playwright : arrondir les mesures au centième, attendre un signal propre à la page d'arrivée. Ne jamais mesurer pendant que la page défile.
+- Postgres jetable pour les parcours : le créer en UTF-8 (`initdb -E UTF8`), sinon la recherche ne trouve pas les accents et un parcours échoue à tort. Ne pas lancer `pnpm test` en même temps que les parcours.
 - Après un build, tuer l'ancien `next-server` : il peut servir un CSS disparu.
 - Un prix d'API peut cacher une remise, un modèle un raisonnement obligatoire : lire sa fiche complète.
 - Vérifier avant d'affirmer une limite. Une règle écrite n'est pas un contrôle.
@@ -153,6 +154,9 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 
 ## Journal des sessions
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
+
+### 2.1.2027 — Visiteurs de passage : rien ne se perd, rien ne compte deux fois
+- Réseau coupé ou connexion expirée : le groupe écrit reste à l'écran et n'est compté qu'une fois. Pareil pour une personne ajoutée à l'équipe. Dans « Nouvelle réservation », l'heure envoyée ne saute plus à la suivante (D-204).
 
 ### 2.1.2027 — Docs à jour
 - Documentation comparée aux décisions D-160 à D-202, au code, à GitHub et à Vercel. Les règles D-198 à D-202 entrent dans la référence ; les consignes de Sam pour Instagram dans la fiche de l'agent (D-203).
@@ -167,12 +171,10 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 ### 1.1.2027 — Connexion expirée, et deux collègues sur la même demande
 - Le texte écrit ne se perd plus : l'écran propose de se reconnecter à côté, puis d'envoyer encore. Une demande déjà inscrite montre sa réservation avant d'en noter une deuxième (D-200).
 
-### 1.1.2027 — Premier passage du « Registre des caves »
-- Domaine Tsallin, Clos de Tsampéhro et Cave des Deux Crêtes passent en vérification manuelle à l'inscription (D-125). Le contrôle lit maintenant les adresses hors `.ch`.
-
 ### Avant
 > Une ligne par période ; le détail est dans [[decisions]].
 
+- 1.1.2027 — Premier « Registre des caves » : Domaine Tsallin, Clos de Tsampéhro et Cave des Deux Crêtes vérifiés à la main à l'inscription (D-125) ; le contrôle lit les adresses hors `.ch`.
 - 30 et 31.12.2026 — « Nouvelle réservation » par événement (D-197) et horaires en une phrase, à vérifier avec la première cave ; « Sur ton site » dans le menu ; réseau coupé, la saisie reste (D-198) ; une demande inscrite est réglée (D-199) ; premier « Casseur d'app », trois défauts corrigés.
 - 29.12.2026 — Nouvelle page d'accueil autour de l'agent, en production à 17 h 33 (D-185, D-192, D-193, PR 243) ; v2, la vente après la visite (D-187, D-188) ; la suite des agents de la cave en backlog (D-191) ; sept personas (D-189) et leur avis, appeler trois caves d'abord (D-190, [avis](https://claude.ai/artifact/Qwf5Mn7BrEE5T7KX18QuN2), [offre étoffée](https://claude.ai/artifact/7wCsfurJEtqGtYEFuHTMHr)) ; fermeture annoncée aux visiteurs (D-194) ; paiement interrompu repris (D-195) ; `responsable-reseaux` et @encaveapp chaque jour (D-196) ; premier ménage du code. Deux constats avant la première cave : savoir si la dictée d'offre est dans Essentiel, et le code ne distingue pas encore les formules.
 - 28.12.2026 — Dev mis en production (PR 229). Correctifs du test de Sam (D-179, D-180), vitrine et film revus (D-182), v2 cadrée (D-181), e-mails des caves par transfert (D-178), formulaires envoyés deux fois (D-183), demandes rappelées avant la visite (D-184).

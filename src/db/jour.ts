@@ -7,9 +7,10 @@ import { avecCave, estUuid, type Base } from "./client";
 import { chargerOffres, type Cave, type OffreEnBase } from "./offres";
 import { lireDisponibilites, quiCompte, type CalendrierEnBase } from "./calendrier";
 import { messageUtile } from "./notifications";
-import { noter, offreVerrouillee, SaisieReservationRefusee } from "./reservations";
+import { noter, offreVerrouillee, PremierEnvoiArrive, SaisieReservationRefusee, soumissionPrecedente } from "./reservations";
 import { demandes, messagesVisiteur, paiements, reservations, visiteurs } from "./schema";
 import { payeNet, remboursePar } from "@/domaine/paiement/regles";
+import { heureParlee } from "@/domaine/calendrier/format";
 import { estDateLocale, estHeureLocale, instantDepuis } from "@/domaine/calendrier/heure";
 import { ETATS_A_TRAITER } from "@/domaine/demandes/choix";
 import { LANGUES, type Langue } from "@/domaine/offres/choix";
@@ -172,11 +173,12 @@ export function noterApresVisite(caveId: string, id: string, note: string, b?: B
   );
 }
 
-export type SansReservation = { offreId: string; date: string; heure: string; personnes: number; nom: string; langue: string };
+export type SansReservation = { offreId: string; date: string; heure: string; personnes: number; nom: string; langue: string; cleSoumission?: string };
 
 /**
  * E7.6 — Des visiteurs arrivés sans réserver : ils sont déjà là, donc « venus » d'emblée, et comptés sur le créneau.
  * Aucun contrôle de places ni d'heure passée : c'est la cave qui accueille. Aucun message : on n'a pas leur contact.
+ * Renvoyé avec la même clé après une coupure, le même groupe n'est compté qu'une fois ; un autre groupe est refusé une fois, pour que la cave le voie.
  */
 export function ajouterSansReservation(cave: Cave, s: SansReservation, b?: Base): Promise<{ id: string }> {
   const { sansReservationMin: min, sansReservationMax: max } = REGLES_SUIVI;
@@ -184,10 +186,22 @@ export function ajouterSansReservation(cave: Cave, s: SansReservation, b?: Base)
   if (!(LANGUES as readonly string[]).includes(s.langue)) return Promise.reject(new SaisieReservationRefusee(MESSAGES_RESERVATION.langue));
   if (!estDateLocale(s.date) || !estHeureLocale(s.heure) || !instantDepuis(s.date, s.heure)) return Promise.reject(new SaisieReservationRefusee(MESSAGES_RESERVATION.date));
   const nom = s.nom.trim().slice(0, REGLES_SUIVI.nomMax) || REGLES_SUIVI.nomSansReservation;
+  if (s.cleSoumission !== undefined && !estUuid(s.cleSoumission)) return Promise.reject(new SaisieReservationRefusee(MESSAGES_RESERVATION.action));
   const langue = s.langue as Langue;
   return avecCave(
     cave.id,
     async (tx) => {
+      const deja = s.cleSoumission && (await soumissionPrecedente(tx, cave.id, s.cleSoumission));
+      if (deja) {
+        const [r] = await tx
+          .select({ offreId: reservations.offreId, date: reservations.date, heure: reservations.heure, adultes: reservations.adultes, enfants: reservations.enfants, langue: reservations.langue, nom: visiteurs.nom })
+          .from(reservations)
+          .innerJoin(visiteurs, eq(visiteurs.id, reservations.visiteurId))
+          .where(eq(reservations.id, deja.id));
+        const n = r.adultes + r.enfants;
+        if (r.offreId === s.offreId && r.date === s.date && r.heure === s.heure && n === s.personnes && r.langue === langue && r.nom === nom) return { id: deja.id };
+        throw new PremierEnvoiArrive(MESSAGES_JOUR.premierEnvoi.replace("{groupe}", () => `${r.nom}, ${n} ${n > 1 ? "personnes" : "personne"}, ${heureParlee(r.heure)}`), deja.id);
+      }
       const o = await offreVerrouillee(tx, s.offreId);
       const [v] = await tx.insert(visiteurs).values({ caveId: cave.id, nom, langue }).returning({ id: visiteurs.id });
       await noter(tx, cave.id, "visiteur", v.id, "cree");
@@ -197,6 +211,7 @@ export function ajouterSansReservation(cave: Cave, s: SansReservation, b?: Base)
           caveId: cave.id,
           offreId: o.id,
           annulationGratuiteHeures: o.annulationGratuiteHeures,
+          cleSoumission: s.cleSoumission,
           visiteurId: v.id,
           date: s.date,
           heure: s.heure,
