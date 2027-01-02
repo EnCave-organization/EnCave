@@ -157,7 +157,7 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
 
 ### 2.1.2027 — La première offre d'une cave se lit en entier avant d'être en ligne
-- Une offre dictée montre tout ce que les visiteurs liront, et dit si le prix est par personne, pour le groupe, ou gratuit. Réseau coupé, connexion expirée ou deux onglets : la saisie reste, une seule offre est créée (D-210). La dictée elle-même se perd encore si le réseau coupe.
+- Une offre dictée montre tout ce que les visiteurs liront, et dit si le prix est par personne, pour le groupe, ou gratuit. Réseau coupé, connexion expirée ou deux onglets : la saisie reste, « Continuer » ne crée qu'une offre (D-210). La dictée elle-même se perd encore si le réseau coupe.
 
 ### 2.1.2027 — Les e-mails en réel sont prêts à basculer
 - Sam veut le réel sur encave.ch seulement. Contrôlé : la production n'a que sa démo (1 cave), le domaine est signé chez Brevo, les réglages Vercel ont encore une seule valeur pour les deux. L'ordre exact est dans [[bascule-reel]], étape 7. `/llms.txt` perd seul sa phrase sur les adresses de test. Attend le oui de Sam.
