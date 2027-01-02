@@ -30,7 +30,7 @@ it.each([
 
 it("nomme chaque société qui reçoit des données", () => {
   const { container } = render(<PageConfidentialite />);
-  for (const nom of ["Vercel", "Neon", "Brevo", "OpenRouter", "GitHub", "Google", "Anthropic", "Stripe", "Meta"]) {
+  for (const nom of ["Vercel", "Neon", "Brevo", "OpenRouter", "GitHub", "Sentry", "Google", "Anthropic", "Stripe", "Meta"]) {
     expect([...container.querySelectorAll("li > strong")].filter((e) => e.textContent!.startsWith(nom)), nom).toHaveLength(1);
   }
 });

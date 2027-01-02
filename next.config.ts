@@ -1,10 +1,13 @@
 import type { NextConfig } from "next";
 import { HTML_LIMITED_BOT_UA_RE } from "next/dist/shared/lib/router/utils/html-bots";
+import { withSentryConfig } from "@sentry/nextjs/config";
 import { environnement } from "./src/lib/environnement";
 
 const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
+  // Dit au suivi des erreurs s'il est sur encave.ch ou sur le dev (`src/lib/erreurs/`).
+  env: { NEXT_PUBLIC_ENCAVE_ENV: environnement() ?? "" },
   // D-162 — Google n'accepte l'adresse canonique et les langues que dans le <head>. Next les envoie après, sauf à cette liste de robots, sans Googlebot : on l'ajoute.
   htmlLimitedBots: new RegExp(`${HTML_LIMITED_BOT_UA_RE.source}|Googlebot`, "i"),
   partialPrefetching: true,
@@ -47,4 +50,18 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+/**
+ * Suivi des erreurs : avec un jeton, le build envoie à Sentry de quoi retrouver la ligne de code, puis retire ces fichiers du site.
+ * Sans jeton, la configuration reste telle quelle. Un envoi raté ne bloque jamais un déploiement.
+ */
+export default process.env.SENTRY_AUTH_TOKEN
+  ? withSentryConfig(nextConfig, {
+      org: process.env.SENTRY_ORG,
+      project: process.env.SENTRY_PROJECT,
+      authToken: process.env.SENTRY_AUTH_TOKEN,
+      telemetry: false,
+      silent: true,
+      routeManifestInjection: false,
+      errorHandler: (e) => console.warn("Sentry : lignes de code pas envoyées.", e.message),
+    })
+  : nextConfig;

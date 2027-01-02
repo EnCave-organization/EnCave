@@ -31,11 +31,13 @@ describe("contrôle des réglages", () => {
     expect(erreursReglages({ ...PRODUCTION, EMAILS_MODE: "reel", PAIEMENTS_MODE: "reel", STRIPE_SECRET_KEY: "sk_live_x" })).toEqual([]);
     expect(erreursReglages({ ...DEV, ENCAVE_DEMO: "oui", EMAILS_MODE: "test", STRIPE_SECRET_KEY: "sk_test_x" })).toEqual([]);
     expect(erreursReglages({ ...DEV, ENCAVE_ADRESSE: "https://dev.site.example" })).toEqual([]);
+    expect(erreursReglages({ ...PRODUCTION, NEXT_PUBLIC_SENTRY_DSN: "https://cle@o1.ingest.de.sentry.io/1" })).toEqual([]);
     expect(erreursReglages({ ...BASE, ENCAVE_ENV: "production" })).toEqual([]);
     expect(erreursReglages({ ...BASE, ENCAVE_ENV: "dev", EMAILS_MODE: "reel" })).toEqual([]);
   });
 
   it.each([
+    ["Sentry hors d'Europe", { ...PRODUCTION, NEXT_PUBLIC_SENTRY_DSN: "https://cle@o1.ingest.us.sentry.io/1" }, "NEXT_PUBLIC_SENTRY_DSN"],
     ["production sur un aperçu", { ...PRODUCTION, VERCEL_ENV: "preview" }, "VERCEL_ENV"],
     ["production sur Vercel sans VERCEL_ENV", { ...PRODUCTION, VERCEL_ENV: undefined }, "VERCEL_ENV"],
     ["dev en production", { ...DEV, VERCEL_ENV: "production", ENCAVE_ADRESSE: "https://dev.site.example" }, "VERCEL_ENV"],

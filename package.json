@@ -26,6 +26,7 @@
     "registre:importer": "tsx src/db/importer-registre.ts"
   },
   "dependencies": {
+    "@sentry/nextjs": "11.29.0",
     "@vercel/blob": "^2.9.0",
     "drizzle-orm": "^0.45.4",
     "gsap": "3.13.0",
