@@ -1525,3 +1525,15 @@ maj: 2027-01-02
 **Limites :** un nom écrit sans guillemets dans le texte d'une erreur passerait. L'envoi des lignes de code n'a pas encore été essayé avec un vrai compte.
 **Décidé par :** Sam pour prendre Sentry ; agent pour la manière et pour PostHog.
 **Statut :** active
+
+## D-210 · 2.1.2027 · Première offre : tout se lit avant de publier, et une seule est créée
+**Décision :**
+1. Au deuxième pas de l'inscription, une offre dictée montre, avant « Continuer », ce que les visiteurs liront en plus des champs : description, tarif enfant, options, lieu, informations pratiques, langues et minimum du groupe. Un bouton mène à la fiche pour corriger.
+2. Le prix dit sa base : par personne ou pour le groupe. Une offre dictée « gratuite » ou « sur devis » ne demande plus de prix ; « Mettre un prix » la passe par personne. Un modèle choisi est toujours par personne.
+3. La règle de D-198 et de D-200 s'étend aux trois formulaires des premiers pas : réseau coupé ou connexion expirée, la saisie reste. Le nouvel essai reprend l'offre du premier envoi, si personne n'y a touché.
+4. Ce pas ne crée une offre que si la cave n'en a aucune en service. Sinon, l'écran propose d'ouvrir celle qui existe.
+**Pourquoi :** lu dans le code, puis joué le 2.1.2027. Un forfait de 200 CHF pour le groupe s'affichait « Prix par personne ». Une offre dictée gratuite exigeait un prix, puis se publiait gratuite sans le dire. Deux onglets créaient deux offres.
+**Alternatives écartées :** rendre tous ces champs modifiables au deuxième pas (il doit rester court, la fiche existe) ; laisser l'offre dictée en brouillon jusqu'à la fiche (un écran de plus avant le premier lien).
+**Précise :** D-099, D-198, D-200.
+**Décidé par :** agent
+**Statut :** active

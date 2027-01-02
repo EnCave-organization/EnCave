@@ -4,7 +4,7 @@ import type { CaveConnectee } from "@/app/acces";
 import { Dictaphone } from "@/app/cave/[slug]/offres/dicter/dictaphone";
 import { horairesEnClair } from "@/domaine/calendrier/regles";
 import { DUREE_PREMIERE_OFFRE, PLACES_PREMIERE_OFFRE, TITRES_PAS } from "@/domaine/inscription/choix";
-import { modePremiereOffre } from "@/domaine/inscription/premiers-pas";
+import { aRelireAvantPublication, modePremiereOffre } from "@/domaine/inscription/premiers-pas";
 import { titreOffre } from "@/domaine/offres/regles";
 import { dicterPremiereOffre } from "../actions";
 import { Barre } from "./barre";
@@ -35,11 +35,13 @@ export async function PasOffre({ cave, offreDemandee, dictee }: { cave: CaveConn
         modeles={affiches}
         dictee={dictee}
         horaires={horaires}
+        aRelire={existante?.statut === "brouillon" ? aRelireAvantPublication(existante, cave) : []}
         depart={{
           offreId: existante?.id ?? "",
           version: existante?.modifieeLe.toISOString() ?? "",
           titre: existante ? titreOffre(existante) : "",
           prix: prix ? String(prix / 100).replace(".", ",") : "",
+          modePrix: existante?.modePrix ?? cave.offreModePrixDefaut,
           duree: existante?.dureeMinutes ?? cave.offreDureeMinutesDefaut ?? DUREE_PREMIERE_OFFRE.defaut,
           places: existante?.personnesMax ?? PLACES_PREMIERE_OFFRE.defaut,
         }}

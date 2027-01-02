@@ -2,7 +2,7 @@
  * Lire et écrire les offres d'une cave (E1). Tout passe par `avecCave()` :
  * une cave ne voit et ne modifie jamais les offres d'une autre.
  */
-import { and, asc, desc, eq, inArray, ne, notInArray, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, ne, notInArray, or, sql } from "drizzle-orm";
 import { avecCave, sansCave, type Base, type Transaction, estUuid } from "./client";
 import { caves, journal, offreDates, offreHoraires, offreOptions, offrePhotos, offreTextes, offres, offresIncompatibles } from "./schema";
 import { paireOrdonnee } from "@/domaine/calendrier/regles";
@@ -204,6 +204,13 @@ export class OffreDejaCreee extends Error {
   }
 }
 
+/** Le deuxième pas allait créer une première offre, mais la cave en a déjà une : autre onglet, dictée, ou envoi d'avant arrivé. */
+export class PremiereOffreDejaLa extends Error {
+  constructor(public offreId: string) {
+    super("Cette cave a déjà une offre.");
+  }
+}
+
 /** `cle` : l'identifiant tiré par l'écran pour cette saisie. `reessai` : l'écran n'a pas eu la réponse de son envoi d'avant. `photo` : une photo suit, déposée après l'offre. */
 export type EnvoiOffre = { cle?: string; reessai?: boolean; photo?: boolean };
 
@@ -396,15 +403,29 @@ export function publierOffre(
   );
 }
 
+/** L'offre créée par l'envoi d'avant, à reprendre ; `null` si la cave n'en a aucune. Deux onglets passent l'un après l'autre. */
+async function premierEnvoiArrive(tx: Transaction, caveId: string, { cle, reessai }: Pick<EnvoiOffre, "cle" | "reessai">): Promise<OffreEnBase | null> {
+  await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`premiere-offre:${caveId}`}))`);
+  const enService = await tx.select({ id: offres.id }).from(offres).where(and(eq(offres.caveId, caveId), isNull(offres.archiveeLe))).orderBy(asc(offres.creeeLe));
+  if (!enService.length) return null;
+  if (!reessai || !enService.some((o) => o.id === cle)) throw new PremiereOffreDejaLa(enService[0].id);
+  const offre = await chargerPourEcrire(tx, caveId, cle!);
+  const [touchee] = await tx.select({ id: journal.id }).from(journal).where(and(eq(journal.objetId, cle!), notInArray(journal.action, ["creee", "publiee"]))).limit(1);
+  if (touchee) throw new PremiereOffreDejaLa(cle!);
+  return offre;
+}
+
 /**
  * D-099, deuxième pas — Écrire la première offre et la publier, en une transaction : l'offre neuve (avec son mode
  * de réservation) ou la première offre déjà écrite, modifiée. Publiée en français, et dans les langues que la cave
  * a déjà relues : la traduction reste un geste de la cave. Si la publication est refusée, rien n'est écrit.
+ * Sans `offreId`, l'écran n'a vu aucune offre : s'il y en a une, rien n'est créé (`PremiereOffreDejaLa`), sauf si c'est
+ * son propre envoi resté sans réponse (`cle`, `reessai`), que personne n'a touché : la nouvelle saisie prend sa place.
  */
 export function ecrirePremiereOffre(
   cave: Cave,
   s: OffreSaisie,
-  opts: { offreId: string | null; mode: ModeDisponibilite; version?: string },
+  opts: { offreId: string | null; mode: ModeDisponibilite; version?: string } & Pick<EnvoiOffre, "cle" | "reessai">,
   b?: Base,
 ): Promise<{ ok: true; id: string } | { ok: false; raisons: string[] }> {
   class PublicationRefusee extends Error {
@@ -416,7 +437,7 @@ export function ecrirePremiereOffre(
     cave.id,
     async (tx) => {
       const sansLangues = cave.langues.filter((l) => l !== LANGUE_DE_SAISIE);
-      const existante = opts.offreId ? await chargerPourEcrire(tx, cave.id, opts.offreId, opts.version) : null;
+      const existante = opts.offreId ? await chargerPourEcrire(tx, cave.id, opts.offreId, opts.version) : await premierEnvoiArrive(tx, cave.id, opts);
       const ecrite = existante ? appliquerSaisie(existante, s) : offreNeuve(cave, s);
       const enFrancais = retirerLangues({ ...ecrite, modeDisponibilite: opts.mode, statut: "publiee", archiveeLe: null, languesPubliees: [...cave.langues] }, sansLangues);
       const finale = { ...enFrancais, languesPubliees: languesAPublier(enFrancais, cave.langues) };
@@ -424,11 +445,11 @@ export function ecrirePremiereOffre(
       if (!verdict.ok) throw new PublicationRefusee(verdict.raisons);
       let id: string;
       if (existante) {
-        id = opts.offreId!;
+        id = existante.id;
         await remplacer(tx, cave.id, id, finale);
         await noter(tx, cave.id, id, "modifiee");
       } else {
-        id = await insererOffre(tx, cave.id, finale);
+        id = await insererOffre(tx, cave.id, finale, { cle: opts.cle });
         await noter(tx, cave.id, id, "creee", { premiere: true });
       }
       await noter(tx, cave.id, id, "publiee", { langues: finale.languesPubliees });

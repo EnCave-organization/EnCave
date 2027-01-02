@@ -4,7 +4,7 @@ import { eq, sql } from "drizzle-orm";
 import { avecCave, type Base } from "./client";
 import { creerBaseDeTest } from "./base-de-test";
 import { caves, journal, membres, offreHoraires } from "./schema";
-import { dicterOffre, ecrirePremiereOffre, enregistrerOffre, listerOffres, lireOffre, OffrePerimee, trouverCave, type Cave } from "./offres";
+import { archiverOffre, dicterOffre, ecrirePremiereOffre, enregistrerOffre, listerOffres, lireOffre, OffrePerimee, PremiereOffreDejaLa, trouverCave, type Cave } from "./offres";
 import { ajouterHoraires, remplacerHoraires, SaisieCalendrierRefusee } from "./calendrier";
 import { creerReservation } from "./reservations";
 import { changerLogo, ReglageModuleRefuse } from "./en-ligne";
@@ -223,6 +223,37 @@ describe("pas 2 : la première offre", () => {
     const r = await ecrirePremiereOffre(vide, saisieDe(vide), { offreId: null, mode: "reguliers" }, b);
     expect(r.ok).toBe(false);
     expect(await listerOffres(cave.id, b)).toHaveLength(0);
+  });
+
+  it("réponse perdue, puis un nouvel essai : une seule offre, avec ce qui a été écrit en dernier", async () => {
+    const cave = await nouvelleCave("pp-coupure");
+    const cle = crypto.randomUUID();
+    expect(await ecrirePremiereOffre(cave, saisieDe(cave), { offreId: null, mode: "reguliers", cle }, b)).toEqual({ ok: true, id: cle });
+    expect(await ecrirePremiereOffre(cave, { ...saisieDe(cave), prix: 3100 }, { offreId: null, mode: "reguliers", cle, reessai: true }, b)).toEqual({ ok: true, id: cle });
+    expect(await listerOffres(cave.id, b)).toMatchObject([{ id: cle, prixCentimes: 3100, statut: "publiee" }]);
+    // Touchée depuis (par l'essai ci-dessus, comme par un collègue) : on ne l'écrase plus, l'écran propose de l'ouvrir.
+    await expect(ecrirePremiereOffre(cave, saisieDe(cave), { offreId: null, mode: "reguliers", cle, reessai: true }, b)).rejects.toMatchObject({ offreId: cle });
+    expect(await listerOffres(cave.id, b)).toMatchObject([{ prixCentimes: 3100 }]);
+  });
+
+  it("deux onglets ouverts avant la première offre, envoyés ensemble : une seule est créée", async () => {
+    const cave = await nouvelleCave("pp-onglets");
+    const envoi = () => ecrirePremiereOffre(cave, saisieDe(cave), { offreId: null, mode: "reguliers", cle: crypto.randomUUID() }, b);
+    const [un, deux] = await Promise.allSettled([envoi(), envoi()]);
+    const refus = [un, deux].filter((r) => r.status === "rejected");
+    expect(refus).toHaveLength(1);
+    expect(refus[0].reason).toBeInstanceOf(PremiereOffreDejaLa);
+    const liste = await listerOffres(cave.id, b);
+    expect(liste).toHaveLength(1);
+    expect(refus[0].reason.offreId).toBe(liste[0].id);
+  });
+
+  it("une première offre archivée n'empêche pas d'en créer une autre", async () => {
+    const cave = await nouvelleCave("pp-archivee");
+    const r = await ecrirePremiereOffre(cave, saisieDe(cave), { offreId: null, mode: "reguliers" }, b);
+    if (!r.ok) throw new Error("refusé");
+    await archiverOffre(cave.id, r.id, b);
+    expect(await ecrirePremiereOffre(cave, saisieDe(cave), { offreId: null, mode: "reguliers" }, b)).toMatchObject({ ok: true });
   });
 
   it("une autre cave ne peut pas modifier mon offre", async () => {
