@@ -55,7 +55,7 @@ maj: 2027-01-02
 - [ ] **Appeler les caves pilotes** dans l'ordre validé (D-148) : Ardévaz, la Cave du Portail, Pierre-Elie Carron. Première question : combien de demandes par mois, et avec quel outil. Demander aussi quelle boîte e-mail elles ouvrent (D-178). Et les trois questions sur les bouteilles, à la fin de [l'essai à la main](https://claude.ai/artifact/CWCfruRpoTMNPdVmskqkFT) (D-187).
 - [ ] **Montrer à chaque vigneron ce que les assistants IA disent de sa cave** (D-165), assis avec lui, sans rien lui envoyer : [la page](https://claude.ai/artifact/BazoFWTZDTSav3RUvc1JaN), un onglet par cave. Noter ce qu'il veut corriger.
 - [ ] **Essayer encave.ch après la mise en production du 28.12.2026** : se connecter à la démo privée, ouvrir la page de la cave comme un visiteur, réserver « Dégustation des cépages autochtones » le mercredi 6 janvier à 15 h, puis la retrouver dans Réservations. Avant le 5 janvier, la démo affiche sans doute « Fêtes de fin d'année » : c'est normal, elle date d'avant la correction (PR 227). L'essai du retour en arrière se fait avec un agent ([[produit/prochains-sujets]], ligne 7).
-- [ ] **Ouvrir le compte Sentry** (gratuit, 10 min, D-206) : étapes dans [[technique/suivi-erreurs]], région « European Union » obligatoire. Puis coller l'adresse « DSN » dans le fil ; l'agent règle le reste et essaie une vraie panne sur le dev.
+- [ ] **Ouvrir le compte Sentry** (gratuit, 10 min, D-209) : étapes dans [[technique/suivi-erreurs]], région « European Union » obligatoire. Puis coller l'adresse « DSN » dans le fil ; l'agent règle le reste et essaie une vraie panne sur le dev.
 - [ ] **Alerte si le site tombe** (gratuit, 10 min) : ouvrir le compte, étapes dans [[technique/alerte-panne]]. La correction de `/api/etat` est sur encave.ch depuis le 29.12.2026 : rien ne bloque plus.
 - [ ] **Faire faire le [parcours d'une personne novice](https://claude.ai/artifact/8Kxm8q4GXQPmZ5RHrSWcNC)** sur le dev, puis dire dans le fil jusqu'à quelle mission elle est allée.
 - [ ] **Deux plafonds de dépense (5 min)** : chez Vercel, « Settings », « Billing », « Spend Management », un budget d'équipe de 50 $ avec « Pause production deployments » (à ce montant, encave.ch et les pages des caves s'arrêtent, et ne repartent que quand tu relances le projet avec « Resume Project » ; Vercel prévient par e-mail à 50 et 75 %) ; chez OpenRouter, une limite de 20 $ par mois sur la clé d'EnCave, et la recharge automatique éteinte.
@@ -157,7 +157,7 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
 
 ### 2.1.2027 — Sentry accepté, prêt et éteint
-- Une panne d'écran, chez la cave ou le visiteur, pourra prévenir Sam par e-mail, sans nom ni contact (D-206). Rien ne part avant l'ouverture du compte. PostHog attend cinq caves actives.
+- Une panne d'écran, chez la cave ou le visiteur, pourra prévenir Sam par e-mail, sans nom ni contact (D-209). Rien ne part avant l'ouverture du compte. PostHog attend cinq caves actives.
 
 ### 2.1.2027 — EnCave face aux factures surprises
 - Contrôle demandé par Sam après une vidéo : base cloisonnée, aucun SMS, pages utilisables au clavier. Dictée, traductions et messages collés ont maintenant une limite par heure et par cave (D-205). Deux noms d'écran corrigés pour les lecteurs d'écran.

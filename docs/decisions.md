@@ -1494,7 +1494,7 @@ maj: 2027-01-02
 **Décidé par :** agent
 **Statut :** active
 
-## D-206 · 2.1.2027 · Sentry prévient Sam quand un écran plante
+## D-209 · 2.1.2027 · Sentry prévient Sam quand un écran plante
 **Décision :**
 1. EnCave prend Sentry, formule gratuite, données à Francfort, pour signaler les pannes du serveur et du navigateur. Il s'ajoute à la politique de confidentialité, datée du 2.1.2027.
 2. Seules les erreurs partent, reconstruites champ par champ : ni nom, ni contact, ni message, ni enregistrement d'écran. Sentry se charge à la première erreur seulement.

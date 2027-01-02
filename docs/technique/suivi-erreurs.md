@@ -5,7 +5,7 @@ maj: 2027-01-02
 
 # Être prévenu quand un écran plante
 
-> **Préparé, éteint.** Rien ne part tant que `NEXT_PUBLIC_SENTRY_DSN` n'est pas posée dans Vercel. Sam a accepté Sentry le 2.1.2027 (D-206). Il lui reste à ouvrir le compte.
+> **Préparé, éteint.** Rien ne part tant que `NEXT_PUBLIC_SENTRY_DSN` n'est pas posée dans Vercel. Sam a accepté Sentry le 2.1.2027 (D-209). Il lui reste à ouvrir le compte.
 
 ## En bref
 

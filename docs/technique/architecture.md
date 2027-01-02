@@ -126,8 +126,9 @@ Pour l'alerte à la cave (E4.4), l'e-mail est en ligne ; WhatsApp s'ajoute dès 
 | E-mails envoyés | Brevo, UE |
 | Textes envoyés à l'IA en L1 | OpenRouter, adresse européenne (traitement dans l'UE, l'EEE, au Royaume-Uni ou en Suisse, D-129), sans conservation, aucune donnée de visiteur |
 | Messages de visiteurs lus par l'IA (L3) | OpenRouter, adresse européenne (D-129), sans conservation |
+| Rapports d'erreur, sans nom ni contact (D-209, éteint avant l'ouverture du compte) | Sentry, Francfort ; compte et réglages aux États-Unis |
 
-Vercel, Neon et OpenRouter sont des sociétés américaines : les données sont stockées dans l'UE, et leurs contrats de sous-traitance (clauses types, cadre Suisse–États-Unis) couvrent le reste. Un hébergement 100 % suisse (Infomaniak, Exoscale) reste possible plus tard si une cave l'exige : Postgres et Next.js se déplacent sans réécriture.
+Vercel, Neon, OpenRouter et Sentry sont des sociétés américaines : les données sont stockées dans l'UE, et leurs contrats de sous-traitance (clauses types, cadre Suisse–États-Unis) couvrent le reste. Un hébergement 100 % suisse (Infomaniak, Exoscale) reste possible plus tard si une cave l'exige : Postgres et Next.js se déplacent sans réécriture.
 
 **Sauvegardes.** Neon garde un historique de restauration (durée non vérifiée). `.github/workflows/sauvegarde.yml` fait en plus chaque nuit une copie chiffrée de la base, la restaure à l'essai et la garde 30 jours en artefact GitHub ([[sauvegarde]]). Ses deux secrets sont posés depuis le 25.12.2026 et la première copie, lancée à la main ce jour-là, a été restaurée à l'essai ; premier passage de nuit complet le 26.12.2026, base neuve de production copiée depuis le 27.12.2026 (D-167). Écart avec le projet initial : l'artefact n'est pas un stockage à Francfort (chiffré avant envoi ; à revoir si une cave exige un hébergement UE). Les photos (Vercel Blob) ne sont pas copiées.
 

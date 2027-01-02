@@ -89,7 +89,7 @@ describe("Une vraie erreur de la base, à travers le vrai client de Sentry", () 
     client.captureException(e);
     await client.flush(1000);
     expect(envois).toHaveLength(1);
-    expect(envois[0]).toContain("Failed query");
+    expect(envois[0]).toContain("Failed query: insert into reservations (remarques)");
     expect(envois[0]).toContain("node_modules");
     expect(envois[0]).not.toMatch(PRIVE);
   });
