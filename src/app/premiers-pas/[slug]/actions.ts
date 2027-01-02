@@ -9,6 +9,7 @@ import { revalidatePath } from "next/cache";
 import { exigerAccesAction } from "@/app/acces";
 import { remplisseurOpenRouter, transcripteurOpenRouter } from "@/connecteurs/openrouter/dictee";
 import { dicterOffre, ecrirePremiereOffre, lireOffre, OffreIntrouvable, OffrePerimee } from "@/db/offres";
+import { sousLimiteIA } from "@/db/limites";
 import { listerModeles } from "@/db/modeles";
 import { chargerCalendrier, remplacerHoraires, SaisieCalendrierRefusee } from "@/db/calendrier";
 import { enregistrerPas1, noterLienCopie } from "@/db/premiers-pas";
@@ -46,7 +47,7 @@ export async function dicterPremiereOffre(slug: string, fd: FormData): Promise<{
   if (!(audio instanceof Blob)) return { erreur: "Enregistre un message d'abord." };
   let id: string;
   try {
-    id = await dicterOffre(c, audio, transcripteurOpenRouter, remplisseurOpenRouter);
+    id = await dicterOffre(c, audio, sousLimiteIA(c.id, transcripteurOpenRouter, DicteeImpossible), remplisseurOpenRouter);
   } catch (err) {
     if (!(err instanceof DicteeImpossible)) throw err;
     return { erreur: `${err.message} Tu peux réessayer ou remplir les champs toi-même.` };

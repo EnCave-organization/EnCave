@@ -2,11 +2,16 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import { enregistrerPresentation } from "@/db/page-cave";
 import { ReglagePerime } from "@/domaine/caves/empreinte";
-import { enregistrerPageCave } from "./actions";
+import { enregistrerPageCave, proposerHistoireCave } from "./actions";
 
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/app/acces", () => ({ exigerAccesAction: async () => ({ id: "cave", langues: ["de", "fr"], histoire: { fr: "Depuis 1890.", de: "Seit 1890." } }) }));
-vi.mock("@/db/page-cave", () => ({ enregistrerPresentation: vi.fn(async () => "apres") }));
+vi.mock("@/db/page-cave", () => ({ enregistrerPresentation: vi.fn(async () => "apres"), proposerHistoire: vi.fn(async (_nom, texte, vers, traduire) => (await traduire({ titre: "", description: texte, lieu: "", options: [] }, vers)).description) }));
+vi.mock("@/db/limites", () => ({
+  sousLimiteIA: (_cave: string, _appel: unknown, Erreur: new (m: string) => Error) => async () => {
+    throw new Erreur("Limite atteinte.");
+  },
+}));
 
 const envoi = () => vi.mocked(enregistrerPresentation).mock.calls[0][1];
 beforeEach(() => vi.clearAllMocks());
@@ -48,4 +53,8 @@ it("une langue décochée garde son histoire ; un champ vidé par la cave l'effa
   fd.append("histoire_fr", "");
   await enregistrerPageCave("cave", fd);
   expect(envoi().histoire).toMatchObject({ fr: "", de: "Seit 1890." });
+});
+
+it("D-205 — limite de l'heure atteinte : l'histoire n'est pas traduite, et la cave lit pourquoi", async () => {
+  expect(await proposerHistoireCave("cave", "Depuis 1890.", "de")).toEqual({ erreur: "Limite atteinte." });
 });

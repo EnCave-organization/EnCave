@@ -1,6 +1,6 @@
 ---
 type: principes
-maj: 2026-12-25
+maj: 2027-01-02
 ---
 
 # Sécurité d'EnCave : ce qu'on protège, contre qui, et ce qui ne nous inquiète pas
@@ -34,6 +34,7 @@ Quelques caves pilotes, quelques dizaines de réservations par jour, un seul dé
 | Un faux avis de Stripe ou de Meta | Marquer « payé » sans argent, injecter un message | Avis Stripe signé ou relu chez Stripe ; signature Meta exigée |
 | Un message de visiteur qui donne des ordres à l'IA | Un faux prix, un envoi non voulu | L'IA rend seulement des champs vérifiés par schéma ; EnCave décide et rédige (D-076). L'assistant de la cave lit ces messages mais n'a aucun outil qui écrit : la cave valide chaque fiche (D-143) |
 | Une adresse iCal piégée | Lire notre réseau interne | `src/connecteurs/agendas/lire.ts` : https seulement, adresse contrôlée, redirections revérifiées, 2 Mo au plus |
+| Une boucle ou un abus qui fait tourner l'IA | Vider les crédits d'OpenRouter | Par cave et par heure : 100 questions à l'assistant (D-143), 100 autres appels (dictée, traduction, message collé, D-205) |
 | La perte de la base | Tout perdre | Copie chiffrée chaque nuit, restaurée à l'essai ([[sauvegarde]]) |
 
 ## Les règles quand tu codes
@@ -66,7 +67,9 @@ Ne bloque pas un travail et n'ajoute pas de complexité pour ces points :
 - Un domaine du registre peut expirer et être racheté : contrôle mensuel `pnpm registre:domaines --reseau` (D-125).
 - Des journaux écrivent encore une erreur entière (tâche du soir) ou le début d'une réponse d'OpenRouter (`src/connecteurs/openrouter/client.ts`). À resserrer.
 - L'écran de connexion dit que la session dure 60 jours, mais ne rappelle plus de se déconnecter sur un poste partagé (D-077, point 5).
-- Coût de l'IA si une cave reçoit des messages en rafale : à vérifier avant d'ouvrir WhatsApp.
+- Les messages reçus directement (WhatsApp, transfert d'e-mail) appellent l'IA sans limite : à limiter avant d'ouvrir ces portes (D-205).
+- Plafonds de dépense chez Vercel (pause comprise) et OpenRouter : réglés par Sam, invisibles pour les agents. État à confirmer.
+- Visibilité du dépôt et de ses copies de nuit : à trancher par Sam avant la première cave.
 - Tout repose sur les comptes GitHub, Vercel et Neon de Sam : la double authentification y est à contrôler.
 - La fermeture d'un compte de cave (`pnpm cave:fermer`, D-164) n'a tourné que sur une base locale : à essayer sur une branche Neon, jamais avec le jeton des photos de production, avant la première vraie. Chaque fermeture demande l'accord écrit de Sam.
 - Restauration à la main de la sauvegarde encore à faire ; les photos ne sont pas copiées.

@@ -57,6 +57,7 @@ maj: 2027-01-02
 - [ ] **Essayer encave.ch après la mise en production du 28.12.2026** : se connecter à la démo privée, ouvrir la page de la cave comme un visiteur, réserver « Dégustation des cépages autochtones » le mercredi 6 janvier à 15 h, puis la retrouver dans Réservations. Avant le 5 janvier, la démo affiche sans doute « Fêtes de fin d'année » : c'est normal, elle date d'avant la correction (PR 227). L'essai du retour en arrière se fait avec un agent ([[produit/prochains-sujets]], ligne 7).
 - [ ] **Alerte si le site tombe** (gratuit, 10 min) : ouvrir le compte, étapes dans [[technique/alerte-panne]]. La correction de `/api/etat` est sur encave.ch depuis le 29.12.2026 : rien ne bloque plus.
 - [ ] **Faire faire le [parcours d'une personne novice](https://claude.ai/artifact/8Kxm8q4GXQPmZ5RHrSWcNC)** sur le dev, puis dire dans le fil jusqu'à quelle mission elle est allée.
+- [ ] **Deux plafonds de dépense (5 min)** : chez Vercel, « Settings », « Billing », « Spend Management », un budget d'équipe de 50 $ avec « Pause production deployments » (à ce montant, encave.ch et les pages des caves s'arrêtent, et ne repartent que quand tu relances le projet avec « Resume Project » ; Vercel prévient par e-mail à 50 et 75 %) ; chez OpenRouter, une limite de 20 $ par mois sur la clé d'EnCave, et la recharge automatique éteinte.
 - [ ] **Confirmer Vercel Pro** : Vercel affiche l'équipe en Pro (vu le 27.12.2026 et le 2.1.2027). Dans « Billing », vérifier que ce n'est pas un essai.
 - [ ] **Photo d'une page de carnet inventée** (pari 2 de [[produit/prochains-sujets]]) : dix réservations fictives écrites à la main, jamais un vrai carnet, envoyées dans le fil.
 - [ ] **Application Meta d'EnCave pour WhatsApp** (D-113, gratuit) : étapes et variables dans [[infrastructure]].
@@ -155,6 +156,9 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 ## Journal des sessions
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
 
+### 2.1.2027 — EnCave face aux factures surprises
+- Contrôle demandé par Sam après une vidéo : base cloisonnée, aucun SMS, pages utilisables au clavier. Dictée, traductions et messages collés ont maintenant une limite par heure et par cave (D-205). Deux noms d'écran corrigés pour les lecteurs d'écran.
+
 ### 2.1.2027 — Visiteurs de passage : rien ne se perd, rien ne compte deux fois
 - Réseau coupé ou connexion expirée : le groupe écrit reste à l'écran et n'est compté qu'une fois. Pareil pour une personne ajoutée à l'équipe. Dans « Nouvelle réservation », l'heure envoyée ne saute plus à la suivante (D-204).
 
@@ -168,13 +172,10 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 ### 1.1.2027 — « Cave » ou « carnotzet », plus jamais « caveau »
 - Application, page d'accueil, messages, démo et film de `/demo` (D-201). Un test refuse le retour du mot. La démo de production se corrige à la prochaine mise en production.
 
-### 1.1.2027 — Connexion expirée, et deux collègues sur la même demande
-- Le texte écrit ne se perd plus : l'écran propose de se reconnecter à côté, puis d'envoyer encore. Une demande déjà inscrite montre sa réservation avant d'en noter une deuxième (D-200).
-
 ### Avant
 > Une ligne par période ; le détail est dans [[decisions]].
 
-- 1.1.2027 — Premier « Registre des caves » : Domaine Tsallin, Clos de Tsampéhro et Cave des Deux Crêtes vérifiés à la main à l'inscription (D-125) ; le contrôle lit les adresses hors `.ch`.
+- 1.1.2027 — Connexion expirée : le texte écrit ne se perd plus ; une demande déjà inscrite montre sa réservation (D-200). Premier « Registre des caves » : Domaine Tsallin, Clos de Tsampéhro et Cave des Deux Crêtes vérifiés à la main à l'inscription (D-125) ; le contrôle lit les adresses hors `.ch`.
 - 30 et 31.12.2026 — « Nouvelle réservation » par événement (D-197) et horaires en une phrase, à vérifier avec la première cave ; « Sur ton site » dans le menu ; réseau coupé, la saisie reste (D-198) ; une demande inscrite est réglée (D-199) ; premier « Casseur d'app », trois défauts corrigés.
 - 29.12.2026 — Nouvelle page d'accueil autour de l'agent, en production à 17 h 33 (D-185, D-192, D-193, PR 243) ; v2, la vente après la visite (D-187, D-188) ; la suite des agents de la cave en backlog (D-191) ; sept personas (D-189) et leur avis, appeler trois caves d'abord (D-190, [avis](https://claude.ai/artifact/Qwf5Mn7BrEE5T7KX18QuN2), [offre étoffée](https://claude.ai/artifact/7wCsfurJEtqGtYEFuHTMHr)) ; fermeture annoncée aux visiteurs (D-194) ; paiement interrompu repris (D-195) ; `responsable-reseaux` et @encaveapp chaque jour (D-196) ; premier ménage du code. Deux constats avant la première cave : savoir si la dictée d'offre est dans Essentiel, et le code ne distingue pas encore les formules.
 - 28.12.2026 — Dev mis en production (PR 229). Correctifs du test de Sam (D-179, D-180), vitrine et film revus (D-182), v2 cadrée (D-181), e-mails des caves par transfert (D-178), formulaires envoyés deux fois (D-183), demandes rappelées avant la visite (D-184).

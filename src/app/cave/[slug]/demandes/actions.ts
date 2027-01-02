@@ -11,8 +11,11 @@ import { exigerAccesAction } from "@/app/acces";
 import { envoyerBientot } from "@/app/envois";
 import { analyseurOpenRouter, traducteurReponseOpenRouter } from "@/connecteurs/openrouter/assistant";
 import { classerDemande, rouvrirDemande, DemandeRefusee, expedierReponses, inscrireDepuisDemande, lireDemande, preparerReponse, recevoirDemande, validerReponse } from "@/db/demandes";
+import { sousLimiteIA } from "@/db/limites";
 import { SaisieReservationRefusee } from "@/db/reservations";
 import { MESSAGES_RESERVATION } from "@/domaine/reservations/regles";
+import { AnalyseImpossible } from "@/domaine/demandes/analyse";
+import { TraductionReponseImpossible } from "@/domaine/demandes/traduction";
 import { CANAUX_DEMANDE, type CanalDemande } from "@/domaine/demandes/choix";
 import { LANGUE_DE_SAISIE } from "@/domaine/offres/choix";
 
@@ -94,7 +97,7 @@ export async function collerMessage(slug: string, fd: FormData): Promise<Collage
       const r = await recevoirDemande(
         c,
         { canal, expediteurNom: texte(fd, "nom"), expediteurContact: texte(fd, "contact"), sujet: texte(fd, "sujet"), texte: texte(fd, "texte"), cle: texte(fd, "cle") || undefined },
-        { analyseur: analyseurOpenRouter, source: "collee" },
+        { analyseur: sousLimiteIA(c.id, analyseurOpenRouter, AnalyseImpossible), source: "collee" },
       );
       if (r.ignoree) return `${boite(slug)}?fait=ignoree`;
       if (r.autreTexte) {
@@ -140,12 +143,12 @@ export async function ecrireReponse(slug: string, id: string, _avant: ReponseGar
       const d = await lireDemande(c.id, id);
       if (!d) throw new DemandeRefusee("Cette demande n'existe pas.");
       if (d.langue === LANGUE_DE_SAISIE) {
-        await preparerReponse(c.id, id, ecrit, traducteurReponseOpenRouter, undefined, texte(fd, "version"));
+        await preparerReponse(c.id, id, ecrit, sousLimiteIA(c.id, traducteurReponseOpenRouter, TraductionReponseImpossible), undefined, texte(fd, "version"));
         const r = await validerReponse(c, id, ecrit, c.acces.nom);
         if (r.etat !== "a_la_main") expedierBientot(c.id);
         return `${boite(slug)}?fait=envoyee&d=${id}`;
       }
-      await preparerReponse(c.id, id, ecrit, traducteurReponseOpenRouter, undefined, texte(fd, "version"));
+      await preparerReponse(c.id, id, ecrit, sousLimiteIA(c.id, traducteurReponseOpenRouter, TraductionReponseImpossible), undefined, texte(fd, "version"));
       return `${boite(slug, id)}?fait=traduite`;
     },
     slug,
@@ -162,7 +165,7 @@ export async function corrigerEnFrancais(slug: string, id: string, _avant: Repon
   return faire<ReponseGardee>(
     boite(slug, id),
     async () => {
-      await preparerReponse(c.id, id, texte(fd, "francais"), traducteurReponseOpenRouter, undefined, texte(fd, "version"), true);
+      await preparerReponse(c.id, id, texte(fd, "francais"), sousLimiteIA(c.id, traducteurReponseOpenRouter, TraductionReponseImpossible), undefined, texte(fd, "version"), true);
       return `${boite(slug, id)}?fait=traduite`;
     },
     slug,

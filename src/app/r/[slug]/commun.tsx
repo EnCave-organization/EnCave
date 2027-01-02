@@ -154,8 +154,8 @@ export function Coquille({
                       <i className="mod-seg-nom">{s}</i>
                     </Lien>
                   ) : (
-                    <span className="mod-seg" aria-label={s}>
-                      <i className="mod-seg-nom">{s}</i>
+                    <span className="mod-seg">
+                      <span className="sr-only">{s}</span>
                     </span>
                   )}
                 </li>

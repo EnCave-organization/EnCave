@@ -5,6 +5,7 @@
  */
 import { revalidatePath } from "next/cache";
 import { exigerAccesAction } from "@/app/acces";
+import { sousLimiteIA } from "@/db/limites";
 import { ajouterPhotoCave, enregistrerPresentation, photoEnPremier, proposerHistoire, retirerPhotoCave } from "@/db/page-cave";
 import { stockageVercelBlob } from "@/connecteurs/vercel-blob/stockage";
 import { traducteurOpenRouter } from "@/connecteurs/openrouter/traducteur";
@@ -56,7 +57,7 @@ export async function enregistrerPageCave(slug: string, fd: FormData): Promise<R
 export async function proposerHistoireCave(slug: string, francais: string, vers: Langue): Promise<{ texte?: string; erreur?: string }> {
   const c = await exigerAccesAction(slug, "module", null);
   try {
-    return { texte: await proposerHistoire(c.nom, lireHistoire(francais), vers, traducteurOpenRouter) };
+    return { texte: await proposerHistoire(c.nom, lireHistoire(francais), vers, sousLimiteIA(c.id, traducteurOpenRouter, TraductionImpossible)) };
   } catch (e) {
     if (e instanceof TraductionImpossible || e instanceof PresentationRefusee) return { erreur: e.message };
     return { erreur: "L'IA n'a pas répondu. Réessaie dans un moment." };

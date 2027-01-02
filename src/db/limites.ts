@@ -6,9 +6,10 @@
 import { and, count, eq, gte, lt, sql } from "drizzle-orm";
 import { base, type Base, type Transaction } from "./client";
 import { limitesAcces } from "./schema";
+import { LIMITE_IA, MESSAGE_LIMITE_IA } from "@/domaine/limite-ia";
 import { cleFormulaire, empreinte } from "@/domaine/module/regles";
 
-export type TypeLimite = "code" | "cave" | "demande_domaine" | "verification_domaine" | "assistant";
+export type TypeLimite = "code" | "cave" | "demande_domaine" | "verification_domaine" | "assistant" | "ia";
 
 /** Plus longue fenêtre de comptage : les lignes plus vieilles sont effacées à chaque ajout. */
 const CONSERVATION_MS = 48 * 3_600_000;
@@ -47,4 +48,25 @@ export async function autoriserPublication(tx: Transaction, domaine: string | nu
   await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${empreinteIp(type, domaine)}))`);
   await noterIp(type, domaine, maintenant, tx);
   return await compterIp(type, domaine, new Date(maintenant.getTime() - 3_600_000), tx) <= maximum;
+}
+
+/** Compte un usage de l'IA par cette cave, ou refuse sans le compter. Le verrou tient même si cent appels partent ensemble. */
+export function reserverAppelIA(type: "ia" | "assistant", caveId: string, maximum: number, maintenant: Date = new Date(), b: Base = base()): Promise<boolean> {
+  return b.transaction(async (tx) => {
+    await verrouiller(tx, type, caveId);
+    if ((await compterIp(type, caveId, new Date(maintenant.getTime() - 3_600_000), tx)) >= maximum) return false;
+    await noterIp(type, caveId, maintenant, tx);
+    return true;
+  });
+}
+
+/**
+ * D-205 — Le même appel à l'IA, compté juste avant de partir : ce que nos règles refusent avant l'IA ne compte pas.
+ * Au-delà de la limite, rien ne part et `Erreur` suit le chemin d'une panne de l'IA, que chaque écran sait déjà dire.
+ */
+export function sousLimiteIA<A extends unknown[], R>(caveId: string, appel: (...a: A) => Promise<R>, Erreur: new (message: string) => Error, b?: Base): (...a: A) => Promise<R> {
+  return async (...a) => {
+    if (!(await reserverAppelIA("ia", caveId, LIMITE_IA.appelsParHeure, new Date(), b))) throw new Erreur(MESSAGE_LIMITE_IA);
+    return appel(...a);
+  };
 }
